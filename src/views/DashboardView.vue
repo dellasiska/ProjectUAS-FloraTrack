@@ -49,7 +49,7 @@
         <div class="flex justify-between items-center mt-4">
 
           <h2 class="text-3xl font-bold">
-            12
+            {{ totalPlants }}
           </h2>
 
           <span class="text-3xl">
@@ -93,7 +93,7 @@
         <div class="flex justify-between items-center mt-4">
 
           <h2 class="text-3xl font-bold">
-            5
+            {{ totalCategories }}
           </h2>
 
           <span class="text-3xl">
@@ -115,7 +115,7 @@
         <div class="flex justify-between items-center mt-4">
 
           <h2 class="text-3xl font-bold">
-            10
+            {{ healthyPlants }}
           </h2>
 
           <span class="text-3xl">
@@ -157,7 +157,7 @@
               </p>
 
               <p class="text-sm font-semibold text-[#5C7C4F]">
-                80%
+                {{ healthyPercentage }}%
               </p>
 
             </div>
@@ -165,9 +165,10 @@
 
             <div class="bg-gray-100 rounded-full h-3">
 
-              <div
-                class="bg-[#5C7C4F] h-3 rounded-full w-[80%]"
-              ></div>
+             <div
+              class="bg-[#5C7C4F] h-3 rounded-full"
+              :style="{ width: healthyPercentage + '%' }"
+            ></div>
 
             </div>
 
@@ -184,7 +185,7 @@
               </p>
 
               <p class="text-sm font-semibold text-[#5C7C4F]">
-                20%
+                {{ needCarePercentage }}%
               </p>
 
             </div>
@@ -193,7 +194,8 @@
             <div class="bg-gray-100 rounded-full h-3">
 
               <div
-                class="bg-[#9BAF8A] h-3 rounded-full w-[20%]"
+                class="bg-[#9BAF8A] h-3 rounded-full"
+                :style="{ width: needCarePercentage + '%' }"
               ></div>
 
             </div>
@@ -300,12 +302,7 @@
 
     </section>
 
-
-
-
-
   <!-- Recent Plants -->
-
 <section>
 
   <div class="bg-white rounded-2xl p-6">
@@ -314,86 +311,76 @@
       Recent Plants 🌿
     </h3>
 
-
     <div class="grid grid-cols-3 gap-5">
 
-
-      <!-- Monstera -->
-      <div class="bg-[#F8F7F2] rounded-2xl p-5">
+      <div
+        v-for="plant in recentPlants"
+        :key="plant.id"
+        class="bg-[#F8F7F2] rounded-2xl p-5"
+      >
 
         <img
-          :src="monstera"
-          class="w-82 h-82 object-cover rounded-xl mx-auto mb-4"
+          :src="plant.image"
+          class="w-full aspect-square object-cover rounded-xl mb-4"
         />
 
         <h4 class="font-bold">
-          Monstera
+          {{ plant.name }}
         </h4>
 
         <p class="text-sm text-gray-500">
-          Indoor Plant
+          {{ plant.category }}
         </p>
 
       </div>
-
-
-
-
-      <!-- Cactus -->
-      <div class="bg-[#F8F7F2] rounded-2xl p-5">
-
-        <img
-          :src="cactus"
-          class="w-82 h-82 object-cover rounded-xl mx-auto mb-4"
-        />
-
-        <h4 class="font-bold">
-          Cactus
-        </h4>
-
-        <p class="text-sm text-gray-500">
-          Succulent
-        </p>
-
-      </div>
-
-
-
-
-      <!-- Fern -->
-      <div class="bg-[#F8F7F2] rounded-2xl p-5">
-
-        <img
-          :src="fern"
-          class="w-82 h-82 object-cover rounded-xl mx-auto mb-4"
-        />
-
-        <h4 class="font-bold">
-          Fern
-        </h4>
-
-        <p class="text-sm text-gray-500">
-          Tropical Plant
-        </p>
-
-      </div>
-
 
     </div>
-
 
   </div>
 
 </section>
-
-  </div>
+</div>
 </template>
 
-
-
 <script setup>
+import { computed } from 'vue'
+import { usePlantStore } from '../stores/plantStore'
+
 import welcome from '../assets/welcome.jpg'
 import monstera from '../assets/monstera.jpg'
 import cactus from '../assets/cactus.jpg'
-import fern from '../assets/fern.jpg'
+
+const plantStore = usePlantStore()
+
+const totalPlants = computed(() => plantStore.plants.length)
+
+const healthyPlants = computed(() =>
+  plantStore.plants.filter(
+    plant => plant.status === 'Healthy'
+  ).length
+)
+
+const totalCategories = computed(() => {
+  return [...new Set(plantStore.plants.map(
+    plant => plant.category
+  ))].length
+})
+
+const healthyPercentage = computed(() => {
+  if (totalPlants.value === 0) return 0
+
+  return Math.round(
+    (healthyPlants.value / totalPlants.value) * 100
+  )
+})
+
+const needCarePercentage = computed(() => {
+  return 100 - healthyPercentage.value
+})
+
+const recentPlants = computed(() => {
+  return [...plantStore.plants]
+    .slice(-3)
+    .reverse()
+})
 </script>
